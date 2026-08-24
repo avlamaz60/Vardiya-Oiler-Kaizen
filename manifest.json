@@ -1,0 +1,9 @@
+{
+  "name": "Vardiya Oiler V2 Kaizen",
+  "short_name": "VardiyaOiler",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07121a",
+  "theme_color": "#081722",
+  "lang": "tr"
+}

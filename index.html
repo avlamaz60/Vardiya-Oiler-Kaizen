@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081722">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>Vardiya Oiler V2 · Kaizen</title>
+<style>
+:root{
+  --bg:#07121a;--panel:rgba(10,24,34,.84);--panelStrong:rgba(12,29,41,.94);
+  --line:rgba(255,255,255,.115);--lineStrong:rgba(255,255,255,.18);
+  --text:#f4f8fb;--muted:#9fb0bc;--blue:#5eb8ed;--blue2:#1e87c4;
+  --gold:#f2b84b;--green:#2fb171;--red:#d96767;--chip:#173246;
+  --shadow:0 14px 40px rgba(0,0,0,.28);--radius:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  margin:0;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+  min-height:100vh;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 104px);
+  background:linear-gradient(rgba(5,14,20,.68),rgba(5,14,20,.86)),url('main-engine-bg.png') center/cover fixed no-repeat;
+}
+button,input,textarea{font:inherit}
+button{touch-action:manipulation}
+main{max-width:720px;margin:0 auto}
+.hero{
+  position:relative;overflow:hidden;border:1px solid var(--line);border-radius:24px;padding:16px;
+  background:linear-gradient(135deg,rgba(10,33,48,.94),rgba(6,21,31,.78));box-shadow:var(--shadow);margin-bottom:12px
+}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(94,184,237,.10),transparent 45%);pointer-events:none}
+.heroTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+h1{font-size:25px;line-height:1.08;margin:0;letter-spacing:-.02em}.version{font-size:12px;color:var(--muted);margin-top:5px}
+.shiftBadge{background:rgba(94,184,237,.15);border:1px solid rgba(94,184,237,.28);border-radius:14px;padding:8px 10px;text-align:right;font-size:12px;line-height:1.4;white-space:nowrap}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px;position:relative;z-index:1}
+.metric{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:13px;padding:9px 8px;text-align:center}
+.metric b{display:block;font-size:17px}.metric span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:11px 0;box-shadow:var(--shadow)}
+.cardTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.cardTitle h2{font-size:15px;margin:0}.hint{font-size:11px;color:var(--muted)}
+.step{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:8px;background:var(--blue);color:#061722;font-weight:900;margin-right:7px;font-size:12px}
+.scrollRow{display:flex;gap:8px;overflow-x:auto;padding:1px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.scrollRow::-webkit-scrollbar{display:none}
+.categoryBtn,.subBtn,.dgBtn,.actionBtn,.viewBtn,.ghostBtn{
+  border:1px solid var(--line);background:var(--panelStrong);color:var(--text);border-radius:14px;min-height:48px;padding:10px 12px;font-weight:800;transition:.14s ease
+}
+.categoryBtn{white-space:nowrap}.categoryBtn.active,.subBtn.active,.dgBtn.active{background:var(--blue);color:#061722;border-color:transparent;box-shadow:0 5px 18px rgba(94,184,237,.18)}
+.subBtn{white-space:nowrap}.dgGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.dgBtn{padding:9px 4px;min-height:44px;font-size:14px}
+.sectionGap{margin-top:11px}
+.frequentGrid,.allGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.actionBtn{min-height:52px;text-align:left;line-height:1.25;padding:10px 11px;font-size:13.5px;white-space:normal}
+.actionBtn.frequent{border-color:rgba(242,184,75,.23);background:linear-gradient(145deg,rgba(58,45,22,.82),rgba(17,34,45,.93))}
+.actionBtn.frequent:before{content:"★";color:var(--gold);margin-right:6px}.actionBtn.active{background:var(--gold);color:#2a1a00;border-color:transparent;box-shadow:0 6px 18px rgba(242,184,75,.18)}.actionBtn.active:before{color:#5e3b00}
+.selectedSummary{display:flex;align-items:flex-start;gap:9px;background:rgba(94,184,237,.09);border:1px solid rgba(94,184,237,.22);border-radius:14px;padding:10px 11px;margin-bottom:10px}
+.selectedDot{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-top:5px;flex:0 0 auto}.selectedSummary strong{font-size:13px;display:block}.selectedSummary small{display:block;color:var(--muted);margin-top:2px;line-height:1.35}
+.detailGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin:0 0 6px 2px;text-transform:uppercase;letter-spacing:.03em}
+input,textarea{width:100%;border:1px solid var(--line);background:rgba(4,15,22,.84);color:var(--text);border-radius:14px;padding:12px 12px;font-size:16px;outline:none;min-height:48px}
+input:focus,textarea:focus{border-color:rgba(94,184,237,.72);box-shadow:0 0 0 3px rgba(94,184,237,.10)}textarea{min-height:78px;resize:none}
+.full{grid-column:1/-1}.autoNote{font-size:11px;color:var(--muted);margin-top:7px}
+.historyTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.viewTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.viewTabs::-webkit-scrollbar{display:none}.viewBtn{min-height:42px;padding:8px 10px;white-space:nowrap;font-size:12px}.viewBtn.active{background:var(--blue2);border-color:transparent}
+.count{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+.log{position:relative;border:1px solid var(--line);background:rgba(7,20,29,.72);border-radius:15px;padding:11px;margin:8px 0}.log:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--blue)}
+.logTop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding-left:5px}.pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 7px;font-size:11px;font-weight:800}.logTime{font-size:11px;color:var(--muted);white-space:nowrap}.logText{font-size:13.5px;line-height:1.45;margin-top:7px;padding-left:5px}.empty{font-size:13px;color:var(--muted);padding:9px 2px}
+.historyTools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.ghostBtn{min-height:44px;padding:9px 7px;font-size:12px}.ghostBtn.danger{color:#ffd4d4;border-color:rgba(217,103,103,.24)}
+.stickyBar{position:fixed;z-index:40;left:0;right:0;bottom:0;padding:9px 12px calc(env(safe-area-inset-bottom) + 9px);background:linear-gradient(180deg,rgba(7,18,26,0),rgba(7,18,26,.94) 22%,rgba(7,18,26,.98));pointer-events:none}
+.stickyInner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:8px;pointer-events:auto}.saveBtn{border:0;background:var(--green);color:white;border-radius:15px;min-height:54px;font-size:16px;font-weight:950;box-shadow:0 8px 26px rgba(47,177,113,.23)}.saveBtn:active{transform:scale(.99)}.quickClear{border:1px solid var(--lineStrong);background:rgba(20,39,52,.96);color:var(--muted);border-radius:15px;padding:0 15px;font-weight:800}
+.toast{position:fixed;z-index:100;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 82px);background:#eff9ef;color:#104121;padding:10px 14px;border-radius:999px;font-size:13px;font-weight:900;opacity:0;transition:.18s;pointer-events:none}.toast.show{opacity:1}
+.hidden{display:none!important}
+@media(max-width:520px){.dgGrid{grid-template-columns:repeat(4,1fr)}.frequentGrid,.allGrid{grid-template-columns:1fr 1fr}.detailGrid{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:375px){body{padding-left:9px;padding-right:9px}.dgGrid{grid-template-columns:repeat(4,1fr)}.frequentGrid,.allGrid{grid-template-columns:1fr}.detailGrid{grid-template-columns:1fr}.full{grid-column:auto}.categoryBtn{padding-left:10px;padding-right:10px}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="heroTop">
+      <div><h1>Vardiya Oiler</h1><div class="version">V2 · Kaizen / QSS</div></div>
+      <div class="shiftBadge" id="shiftInfo"></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><b id="metricCurrent">0</b><span>Bu vardiya</span></div>
+      <div class="metric"><b id="metricDG">0</b><span>DG işi</span></div>
+      <div class="metric"><b id="metricOpen">0</b><span>Toplam kayıt</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardTitle"><h2><span class="step">1</span>Kategori</h2><span class="hint">Önce alanı seç</span></div>
+    <div class="scrollRow" id="categoryTabs"></div>
+    <div id="subSectionBlock" class="hidden sectionGap">
+      <div class="cardTitle" style="margin-bottom:7px"><h2 style="font-size:13px">Alt bölüm</h2></div>
+      <div class="scrollRow" id="subSectionTabs"></div>
+    </div>
+    <div id="dgBlock" class="hidden sectionGap">
+      <div class="cardTitle" style="margin-bottom:7px"><h2 style="font-size:13px">DG seç</h2><span class="hint" id="dgBrandHint"></span></div>
+      <div class="dgGrid" id="dgButtons"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardTitle"><h2><span class="step">2</span>İşlem</h2><span class="hint">Sık kullanılanlar üstte</span></div>
+    <div class="frequentGrid" id="frequentActions"></div>
+    <div class="cardTitle sectionGap" style="margin-bottom:7px"><h2 style="font-size:13px">Tüm seçenekler</h2><span class="hint">Hepsi görünür</span></div>
+    <div class="allGrid" id="allActions"></div>
+  </section>
+
+  <section class="card" id="detailsCard">
+    <div class="cardTitle"><h2><span class="step">3</span>Detay</h2><span class="hint">Sadece gerekiyorsa doldur</span></div>
+    <div class="selectedSummary" id="selectedSummary">
+      <span class="selectedDot"></span><div><strong>Henüz işlem seçilmedi</strong><small>Üstten kategori ve işlem seç.</small></div>
+    </div>
+    <div class="detailGrid">
+      <div class="field"><label id="startLabel">Başlangıç</label><input id="startValue" placeholder="örn. 35 cm"></div>
+      <div class="field"><label id="endLabel">Bitiş / Son</label><input id="endValue" placeholder="örn. 42 cm"></div>
+      <div class="field"><label id="sourceLabel">Kaynak / Yer</label><input id="sourceValue" placeholder="örn. Kıç storage tank"></div>
+      <div class="field"><label id="countLabel">Adet / Tekrar</label><input id="countValue" inputmode="numeric" placeholder="örn. 4"></div>
+      <div class="field"><label>Saat</label><input id="manualTime" inputmode="numeric" placeholder="Otomatik"></div>
+      <div class="field full"><label>Not</label><textarea id="note" placeholder="Kaçağın yeri, bank/index, açıklama vb."></textarea></div>
+    </div>
+    <div class="autoNote">Tarih ve vardiya otomatik kaydedilir. Boş alanlar rapora eklenmez.</div>
+  </section>
+
+  <section class="card">
+    <div class="historyTop">
+      <div><h2 style="font-size:15px;margin:0">Kayıtlar</h2><div class="hint" id="listTitle">Bu Vardiya</div></div>
+      <span class="count" id="countBadge">0 kayıt</span>
+    </div>
+    <div class="viewTabs" id="viewTabs">
+      <button class="viewBtn active" data-view="current">Bu Vardiya</button>
+      <button class="viewBtn" data-view="previous">Önceki Vardiya</button>
+      <button class="viewBtn" data-view="all">Tüm Geçmiş</button>
+    </div>
+    <div id="logs" style="margin-top:10px"></div>
+    <div class="historyTools">
+      <button class="ghostBtn" id="shareBtn">Paylaş / Kopyala</button>
+      <button class="ghostBtn" id="csvBtn">CSV İndir</button>
+      <button class="ghostBtn danger" id="clearBtn">Listeyi Temizle</button>
+    </div>
+  </section>
+</main>
+
+<div class="stickyBar">
+  <div class="stickyInner">
+    <button class="saveBtn" id="saveBtn">KAYDET</button>
+    <button class="quickClear" id="formClearBtn">Temizle</button>
+  </div>
+</div>
+<div class="toast" id="toast">Kaydedildi</div>
+<script src="app.js"></script>
+</body>
+</html>
