@@ -1,112 +1,66 @@
-const APP_DATA = {"DG": {"equipment": ["DG1", "DG2", "DG3", "DG4", "DG5", "DG6", "DG7", "DG8", "DG9", "DG10", "DG11", "DG12", "DG13", "DG14", "DG15", "DG16", "DG17", "DG18", "DG19"], "frequent": ["HT suyu hidrofordan dolduruldu", "HT suyu Maintenance tanktan dolduruldu", "HT suyu çektirildi", "LT suyu hidrofordan dolduruldu", "LT suyu Maintenance tanktan dolduruldu", "LT suyu çektirildi", "Sump tanka yağ alındı", "Sump tank çektirildi", "Fine filtre değiştirildi", "Fine filtre yedeklendi", "Karter kapakları açıldı", "Karter kapakları kapatıldı", "Çakıldı / devreye alındı"], "all": ["HT suyu hidrofordan dolduruldu", "HT suyu Maintenance tanktan dolduruldu", "HT suyu çektirildi", "LT suyu hidrofordan dolduruldu", "LT suyu Maintenance tanktan dolduruldu", "LT suyu çektirildi", "Yakıt sıcaklığı artırıldı", "Yakıt sıcaklığı düşürüldü", "Sump tanka yağ alındı", "Sump tank çektirildi", "Fine filtre değiştirildi", "Fine filtre yedeklendi", "Fine filtre söküldü", "Filtre drain açıldı", "Karter kapakları açıldı", "Karter kapakları kapatıldı", "Karter kapağı yağ kaçağı", "Liner drain hortumu tamamlandı", "HT expansion tank hidrofor ile dolduruldu", "HT expansion tank Maintenance tanktan dolduruldu", "HT / kulerden hava alındı", "Start edildi", "Stop edildi", "Çakıldı / devreye alındı", "OMD High Shutdown", "Yağ basıncı alarmı", "EVA devreden çıkarıldı", "Indexe yol verildi", "SW devresi işi", "Ustaya yardım", "Diğer"]}, "Ambarlar": {"subsections": ["2 Ambar", "3 Ambar", "4 Ambar", "5 Ambar", "6 Ambar", "7 Ambar"], "frequent": ["Hotwell hidrofor ile dolduruldu", "Hotwell Maintenance tanktan dolduruldu", "Kaçak görüldü", "Temizlik yapıldı", "Sintine iskandili alındı", "Sludge devresi kontrol edildi"], "all": ["Hotwell hidrofor ile dolduruldu", "Hotwell Maintenance tanktan dolduruldu", "Hotwell su alındı", "Kaçak görüldü", "PVC devre kaçağı görüldü", "Valf açıldı / kapatıldı", "Devre test edildi", "Sintine iskandili alındı", "Temizlik yapıldı", "Ofis temizliği yapıldı", "Sludge devresi kontrol edildi", "Sludge hortumu / jak işi yapıldı", "Servis hava iştirakı açıldı", "Hava devresi gösterildi", "Ustaya yardım", "Diğer"]}, "Separatör / Sludge": {"frequent": ["Separatör alarm reset / devreye alma", "Separatör sludge tank basıldı", "Sludge Pump kontrol edildi", "Sludge barçına sludge verildi"], "all": ["Separatör dairesi kontrol edildi", "Separatör alarm reset / devreye alma", "Sludge Pump kontrol edildi", "Separatör sludge tank basıldı", "3/4 separatör sludge tankı basıldı", "3/4/5/6 separatör devrede", "Feed pump devrede", "Sludge tank basmıyor", "Sludge devresi kontrol edildi", "Sludge barçına sludge verildi", "Diğer"]}, "İskandiller / Tanklar": {"frequent": ["Ambar sintine iskandilleri", "Sump tank iskandilleri", "Leakage tank iskandilleri", "Maintenance tank iskandili"], "all": ["Ambar sintine iskandilleri", "Sump tank iskandilleri", "Leakage tank iskandilleri", "Sludge tank iskandilleri", "Güverte yağ iskandilleri", "Kıç L/O storage tank iskandili", "Maintenance tank iskandili", "Diğer"]}, "Yardımcı Makineler": {"frequent": ["Erensan alarm reset", "Erensan devreye alındı"], "all": ["Erensan alarm reset", "Erensan devreye alındı", "Alarm devam ediyor / devreye girmedi", "HFO separatör durumu kaydedildi", "Diğer"]}, "Sıvı Sistemleri": {"frequent": ["HFO separatör durumu kaydedildi", "Feed pump durumu kaydedildi", "Line çevrildi"], "all": ["HFO separatör durumu kaydedildi", "Feed pump durumu kaydedildi", "Line çevrildi", "Hidrofor işlemi yapıldı", "Storage tank transferi yapıldı", "Diğer"]}, "Elektrik / Alarm": {"frequent": ["Yağ basıncı alarmı", "OMD High Shutdown", "Alarm resetlendi"], "all": ["Yağ basıncı alarmı", "OMD High Shutdown", "Alarm resetlendi", "Devreye alındı", "Takip ediliyor", "Diğer"]}, "Genel / Plant": {"frequent": ["Plant kontrol", "Lokallere iş yönlendirme", "Bez / malzeme ayarlama", "Temizlik yapıldı"], "all": ["Plant kontrol", "Lokallere iş yönlendirme", "Bez / malzeme ayarlama", "Temizlik yapıldı", "Ustaya yardım", "Rıhtım / çevre kontrolü", "Deniz kirliliği kontrolü / cleaner", "Diğer"]}, "Kaçak": {"subsections": ["DG", "2 Ambar", "3 Ambar", "4 Ambar", "5 Ambar", "6 Ambar", "7 Ambar", "Separatör", "Diğer"], "frequent": ["Kaçak görüldü", "Kaçak takipte", "Kaçak müdahale edildi", "Kaçak giderildi"], "all": ["Kaçak görüldü", "Kaçak takipte", "Kaçak müdahale edildi", "Kaçak giderildi"]}};
-const STORAGE_KEY = "vardiya_oiler_v2_logs"; // V2 kayıtlarını koru
-const USAGE_KEY = "vardiya_oiler_v2_usage";
-const state = { category:"DG", subSection:"", dg:"DG1", action:"", view:"current", logs:loadLogs(), usage:loadUsage() };
-
-function loadLogs(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")||[]}catch(e){return []} }
-function saveLogs(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(state.logs)); }
-function loadUsage(){ try{return JSON.parse(localStorage.getItem(USAGE_KEY)||"{}")||{}}catch(e){return {}} }
-function saveUsage(){ localStorage.setItem(USAGE_KEY,JSON.stringify(state.usage)); }
-
-function shiftInfo(ts=new Date()){
-  const d=new Date(ts),h=d.getHours(); let shift="16-24";
-  if(h<8)shift="00-08"; else if(h<16)shift="08-16";
-  return {date:d.toLocaleDateString("tr-TR"),time:d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),shift,key:d.toLocaleDateString("sv-SE")+"_"+shift};
-}
-function previousShiftKey(){ const d=new Date(); d.setHours(d.getHours()-8); return shiftInfo(d).key; }
-function brand(dg){ return parseInt(dg.replace("DG",""),10)<=16?"Sulzer":"MAN"; }
-function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1250)}
-
-function renderHeader(){
-  const i=shiftInfo(),current=state.logs.filter(x=>x.shiftKey===i.key);
-  document.getElementById("shiftInfo").innerHTML=`${i.date}<br><b>${i.shift}</b> vardiyası`;
-  document.getElementById("metricCurrent").textContent=current.length;
-  document.getElementById("metricDG").textContent=current.filter(x=>x.category==="DG").length;
-  document.getElementById("metricOpen").textContent=state.logs.length;
-}
-function makeBtn(text,cls,active,onClick){const b=document.createElement("button");b.type="button";b.textContent=text;b.className=cls+(active?" active":"");b.onclick=onClick;return b}
-function renderCategories(){
-  const w=document.getElementById("categoryTabs");w.innerHTML="";
-  Object.keys(APP_DATA).forEach(cat=>w.appendChild(makeBtn(cat,"categoryBtn",state.category===cat,()=>{state.category=cat;state.subSection="";state.action="";renderAll();})));
-}
-function renderSubSections(){
-  const data=APP_DATA[state.category],block=document.getElementById("subSectionBlock"),w=document.getElementById("subSectionTabs");w.innerHTML="";
-  if(data.subsections){block.classList.remove("hidden");if(!state.subSection)state.subSection=data.subsections[0];data.subsections.forEach(s=>w.appendChild(makeBtn(s,"subBtn",state.subSection===s,()=>{state.subSection=s;state.action="";renderSubSections();renderSelectedSummary();})))}
-  else{block.classList.add("hidden");state.subSection="";}
-}
-function renderDG(){
-  const block=document.getElementById("dgBlock"),w=document.getElementById("dgButtons");w.innerHTML="";
-  if(state.category!=="DG"){block.classList.add("hidden");return}
-  block.classList.remove("hidden");document.getElementById("dgBrandHint").textContent=`${state.dg} · ${brand(state.dg)}`;
-  APP_DATA.DG.equipment.forEach(dg=>w.appendChild(makeBtn(dg,"dgBtn",state.dg===dg,()=>{state.dg=dg;renderDG();renderSelectedSummary();})));
-}
-function usageScore(action){return state.usage[state.category+"|"+action]||0}
-function renderActions(){
-  const data=APP_DATA[state.category],f=document.getElementById("frequentActions"),a=document.getElementById("allActions");f.innerHTML="";a.innerHTML="";
-  const frequent=[...data.frequent].sort((x,y)=>usageScore(y)-usageScore(x)||data.frequent.indexOf(x)-data.frequent.indexOf(y));
-  frequent.forEach(x=>f.appendChild(makeAction(x,true)));data.all.forEach(x=>a.appendChild(makeAction(x,false)));
-}
-function makeAction(text,isFrequent){
-  const b=document.createElement("button");b.type="button";b.textContent=text;b.className="actionBtn"+(isFrequent?" frequent":"")+(state.action===text?" active":"");
-  b.onclick=()=>{state.action=text;renderActions();applySmartLabels();renderSelectedSummary();document.getElementById("detailsCard").scrollIntoView({behavior:"smooth",block:"center"});};return b;
-}
-function renderSelectedSummary(){
-  const box=document.getElementById("selectedSummary"); let where=state.category;
-  if(state.category==="DG") where=`${state.dg} · ${brand(state.dg)}`; else if(state.subSection) where=`${state.category} · ${state.subSection}`;
-  if(!state.action){box.innerHTML='<span class="selectedDot"></span><div><strong>Henüz işlem seçilmedi</strong><small>Üstten kategori ve işlem seç.</small></div>';return}
-  box.innerHTML=`<span class="selectedDot"></span><div><strong>${escapeHtml(where)}</strong><small>${escapeHtml(state.action)}</small></div>`;
-}
-function applySmartLabels(){
-  const act=(state.action||"").toLowerCase();
-  const start=document.getElementById("startLabel"),end=document.getElementById("endLabel"),source=document.getElementById("sourceLabel"),count=document.getElementById("countLabel");
-  start.textContent="Başlangıç";end.textContent="Bitiş / Son";source.textContent="Kaynak / Yer";count.textContent="Adet / Tekrar";
-  if(act.includes("sump")||act.includes("iskandil")){start.textContent="Başlangıç Seviyesi";end.textContent="Son Seviye";source.textContent="Kaynak Tank / Yer";}
-  if(act.includes("dolduruldu")||act.includes("su alındı")){source.textContent="Kaynak";count.textContent="Kaç kez";}
-  if(act.includes("kaçak")){source.textContent="Kaçağın Yeri";}
-  if(act.includes("fine filtre yedeklendi")){count.textContent="Hazırlanan Adet";}
-}
-function escapeHtml(s){return String(s??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]))}
-
-function currentList(){if(state.view==="current")return state.logs.filter(x=>x.shiftKey===shiftInfo().key);if(state.view==="previous")return state.logs.filter(x=>x.shiftKey===previousShiftKey());return state.logs}
-function renderViewTabs(){document.querySelectorAll("#viewTabs button").forEach(b=>{b.classList.toggle("active",b.dataset.view===state.view);b.onclick=()=>{state.view=b.dataset.view;renderViewTabs();renderLogs();}})}
-function renderLogs(){
-  const list=currentList(),w=document.getElementById("logs");document.getElementById("countBadge").textContent=`${list.length} kayıt`;
-  document.getElementById("listTitle").textContent=state.view==="current"?"Bu Vardiya":state.view==="previous"?"Önceki Vardiya":"Tüm Geçmiş";
-  if(!list.length){w.innerHTML='<div class="empty">Bu görünümde kayıt yok.</div>';return}
-  w.innerHTML=list.map(i=>{
-    const vals=(i.startValue||i.endValue)?`${i.startValue||""}${i.startValue&&i.endValue?" → ":""}${i.endValue||""}`:"";
-    const detail=[i.action,vals,i.sourceValue?`Kaynak/Yer: ${i.sourceValue}`:"",i.countValue?`Adet: ${i.countValue}`:"",i.note||""].filter(Boolean).map(escapeHtml).join(" • ");
-    return `<div class="log"><div class="logTop"><span class="pill">${escapeHtml(i.categoryLabel)}</span><span class="logTime">${escapeHtml(i.date)} · ${escapeHtml(i.time)}</span></div><div class="logText">${detail}</div></div>`;
-  }).join("");
-}
-function categoryLabel(){if(state.category==="DG")return `${state.dg} (${brand(state.dg)})`;if(state.subSection)return `${state.category} / ${state.subSection}`;return state.category}
-function saveRecord(){
-  if(!state.action){toast("Önce işlem seç");return}
-  const info=shiftInfo();const get=id=>document.getElementById(id).value.trim();
-  const item={id:Date.now(),createdAt:new Date().toISOString(),shiftKey:info.key,date:info.date,shift:info.shift,time:get("manualTime")||info.time,category:state.category,categoryLabel:categoryLabel(),subSection:state.subSection,dg:state.category==="DG"?state.dg:"",action:state.action,startValue:get("startValue"),endValue:get("endValue"),sourceValue:get("sourceValue"),countValue:get("countValue"),note:get("note")};
-  state.logs.unshift(item);saveLogs();state.usage[state.category+"|"+state.action]=(state.usage[state.category+"|"+state.action]||0)+1;saveUsage();clearForm(false);renderAll();toast("Kaydedildi");
-}
-function clearForm(resetAction=true){["startValue","endValue","sourceValue","countValue","manualTime","note"].forEach(id=>document.getElementById(id).value="");if(resetAction)state.action="";applySmartLabels();renderSelectedSummary();renderActions();}
-function exportList(){return currentList().slice().reverse()}
-function exportText(){
-  const list=exportList();if(!list.length){toast("Kayıt yok");return}
-  const txt=list.map(i=>{const vals=(i.startValue||i.endValue)?`${i.startValue||""}${i.startValue&&i.endValue?" → ":""}${i.endValue||""}`:"";return `- ${i.date} ${i.time} | ${i.categoryLabel} | ${[i.action,vals,i.sourceValue?"Kaynak/Yer: "+i.sourceValue:"",i.countValue?"Adet: "+i.countValue:"",i.note||""].filter(Boolean).join(" - ")}`}).join("\n");
-  if(navigator.share)navigator.share({title:"Vardiya Kayıtları",text:txt}).catch(()=>copyText(txt));else copyText(txt);
-}
-async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("Panoya kopyalandı")}catch(e){prompt("Kopyala:",txt)}}
-function exportCSV(){
-  const list=exportList();if(!list.length){toast("Kayıt yok");return}
-  const rows=[["Tarih","Vardiya","Saat","Kategori","Alt Bölüm","DG","İşlem","Başlangıç","Bitiş","Kaynak/Yer","Adet","Not"]];
-  list.forEach(i=>rows.push([i.date,i.shift,i.time,i.category,i.subSection||"",i.dg||"",i.action,i.startValue||"",i.endValue||"",i.sourceValue||"",i.countValue||"",i.note||""]));
-  const esc=v=>`"${String(v??"").replaceAll('"','""')}"`,csv="﻿"+rows.map(r=>r.map(esc).join(";")).join("\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`vardiya-oiler-${shiftInfo().date.replaceAll('.','-')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function clearActiveList(){if(!confirm("Seçili görünümdeki kayıtlar silinsin mi?"))return;if(state.view==="current"){const k=shiftInfo().key;state.logs=state.logs.filter(x=>x.shiftKey!==k)}else if(state.view==="previous"){const k=previousShiftKey();state.logs=state.logs.filter(x=>x.shiftKey!==k)}else state.logs=[];saveLogs();renderAll();toast("Temizlendi")}
-function renderAll(){renderHeader();renderCategories();renderSubSections();renderDG();renderActions();renderSelectedSummary();applySmartLabels();renderViewTabs();renderLogs();}
-
-document.getElementById("saveBtn").onclick=saveRecord;
-document.getElementById("formClearBtn").onclick=()=>clearForm(true);
-document.getElementById("shareBtn").onclick=exportText;
-document.getElementById("csvBtn").onclick=exportCSV;
-document.getElementById("clearBtn").onclick=clearActiveList;
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-renderAll();
+'use strict';
+// V2/Kaizen ile aynı anahtar. Mevcut kayıtları değiştirmeden okur.
+const STORAGE_KEY = 'vardiya_oiler_v2_logs';
+const MECH = ['Söküldü','Çıkarıldı','Takıldı','Monte edildi','Değiştirildi','Temizlendi','Kontrol edildi'];
+const FLUID = ['Dolduruldu','Boşaltıldı','Çektirildi','Transfer edildi','İskandil alındı','Kontrol edildi','Kaçak görüldü'];
+const LEAK = ['Kaçak görüldü','Kaçak takipte','Kaçağa müdahale edildi','Kaçak giderildi'];
+const RUN = ['Devreye alındı','Devreden çıkarıldı','Start edildi','Stop edildi','Kontrol edildi','Alarm görüldü','Alarm resetlendi'];
+const uniq = a=>[...new Set(a)];
+const mech = uniq([...MECH,...LEAK]);
+const fluid = uniq([...FLUID,...LEAK]);
+const dg = Array.from({length:19},(_,i)=>'DG'+(i+1));
+const ambar = Array.from({length:6},(_,i)=>(i+2)+' Ambar');
+// Kategoriler / ekipmanlar / sistemler; bir işlem aynı listede yalnızca bir kez bulunur.
+const DATA = {
+ 'DG / Motorlar': {equipment:dg,systems:{
+  'HT':uniq([...fluid,'Hava alındı']), 'LT':uniq([...fluid,'Hava alındı']), 'Sump tank':uniq([...fluid,'Yağ alındı']),
+  'Fine filtre':uniq([...mech,'Yedeklendi','Drain açıldı','Drain kapatıldı']), 'Karter / kapak':uniq([...mech,'Açıldı','Kapatıldı']),
+  'Camshaft':mech,'Liner / drain hortumu':mech,'Yakıt sistemi':uniq([...mech,'Sıcaklık artırıldı','Sıcaklık düşürüldü']),
+  'Motor durumu':uniq([...RUN,'Çakıldı','OMD High Shutdown','Yağ basıncı alarmı','Takip ediliyor']),
+  'EVA / Index':uniq([...RUN,'Yol verildi']), 'SW / soğutucu':uniq([...fluid,...MECH,'Hava alındı']), 'Diğer':uniq(['İşlem yapıldı',...MECH,...LEAK])}},
+ 'Tanklar ve İskandiller': {systems:{'Sintine':fluid,'Sump tank':fluid,'Leakage tank':fluid,'Sludge tank':fluid,'Maintenance tank':fluid,'L/O storage tank':fluid,'HFO / yakıt tankı':fluid,'Güverte yağ tankı':fluid,'Diğer tank':fluid}},
+ 'Yardımcı Makineler': {systems:{'Separatör':uniq([...RUN,...mech]),'HFO separatör':uniq([...RUN,...mech]),'Sludge pump':uniq([...RUN,...mech]),'Feed pump':uniq([...RUN,...mech]),'Hidrofor':uniq([...RUN,...fluid,...MECH]),'Erensan / kazan':uniq([...RUN,...mech]),'Valf / pompa':uniq([...RUN,...mech,'Açıldı','Kapatıldı','Hat çevrildi','Test edildi']),'Elektrik / alarm':uniq([...RUN,'Takip ediliyor']),'Diğer':uniq([...RUN,...mech])}},
+ 'Ambarlar':{equipment:ambar,systems:{'Hotwell':fluid,'Sintine':fluid,'PVC / su devresi':uniq([...fluid,...MECH,'Test edildi']),'Sludge devresi':uniq([...fluid,...MECH]),'Servis hava devresi':uniq([...mech,'Açıldı','Kapatıldı','Test edildi']),'Valf':uniq([...mech,'Açıldı','Kapatıldı']),'Ambar / ofis':['Kontrol edildi','Temizlik yapıldı','İşlem yapıldı',...LEAK]}},
+ 'Genel İşler':{systems:{'Plant / saha':['Kontrol edildi','Temizlik yapıldı','İşlem yapıldı',...LEAK],'Malzeme':['Hazırlandı','Temin edildi','Teslim edildi'],'Personel':['İş yönlendirildi','Ustaya yardım edildi'],'Rıhtım / çevre':['Kontrol edildi','Temizlik yapıldı'],'Deniz kirliliği':['Kontrol edildi','Müdahale edildi','Bildirildi'],'Diğer':['İşlem yapıldı','Kontrol edildi','Bakım yapıldı']}}
+};
+const $=id=>document.getElementById(id);
+let loadError=false;
+function loadLogs(){try{const raw=localStorage.getItem(STORAGE_KEY);const data=raw===null?[]:JSON.parse(raw);if(!Array.isArray(data)||data.some(x=>!x||typeof x!=='object'||Array.isArray(x)))throw Error('Geçersiz kayıt');return data;}catch(e){loadError=true;return [];}}
+let logs=loadLogs();let category='',equipment='',system='',action='',view='current',editing=-1,toastTimer;
+function persist(next){if(loadError){notify('Eski kayıt okunamadı. Veri korunuyor; yedek kontrolü gerekli.');return false}try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));logs=next;return true}catch(e){notify('Kayıt yazılamadı. Telefon hafızasını kontrol et.');return false}}
+function shiftInfo(d=new Date()){const h=d.getHours(),shift=h<8?'00-08':h<16?'08-16':'16-24';const date=d.toLocaleDateString('tr-TR');const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')+'_'+shift;return {date,shift,key,time:String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
+function previousKey(){const d=new Date();d.setHours(d.getHours()-8);return shiftInfo(d).key}
+function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function choices(id,items,selected,change){const root=$(id);root.replaceChildren();for(const item of items){const b=document.createElement('button');b.type='button';b.textContent=item;b.setAttribute('aria-pressed',String(item===selected));b.onclick=()=>change(item);root.append(b)}}
+function clearDetails(){$('fields').replaceChildren();$('manualTime').value='';$('note').value=''}
+function detailsFor(a){if(a==='Dolduruldu'||a==='Yağ alındı')return [['sourceValue','Kaynak','Hidrofor / Maintenance tank'],['startValue','Başlangıç seviyesi','Örn. 20 cm'],['endValue','Son seviye','Örn. 35 cm']];if(['Boşaltıldı','Çektirildi','Transfer edildi'].includes(a))return [['sourceValue','Hedef / yer','Örn. Sludge tank'],['countValue','Miktar','Örn. 100 L']];if(a==='İskandil alındı')return [['endValue','Ölçülen seviye','Örn. 35 cm'],['sourceValue','Tank / konum','Tank numarası']];if(a.toLocaleLowerCase('tr').includes('kaçak'))return [['sourceValue','Kaçağın yeri','Örn. flanş']];if([...MECH,'Yedeklendi'].includes(a)&&a!=='Kontrol edildi')return [['countValue','Adet','Örn. 2'],['sourceValue','Konum / parça no','Örn. Silindir 3']];if(a.includes('Sıcaklık'))return [['startValue','Önceki sıcaklık','°C'],['endValue','Son sıcaklık','°C']];if(a.includes('Alarm')||a.includes('Shutdown'))return [['sourceValue','Alarm / kod','Alarm bilgisi']];return []}
+function field(parent,id,label,placeholder='',value=''){const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.id=id;i.placeholder=placeholder;i.value=value??'';i.addEventListener('input',preview);l.append(i);parent.append(l);return i}
+function locationLabel(){return [equipment,system].filter(Boolean).join(' / ')}
+function labelRecord(){return [locationLabel(),action].filter(Boolean).join(' – ')}
+function val(id){return $(id)?.value.trim()||''}
+function preview(){if(!action)return;const extras=detailsFor(action).map(([id,label])=>val(id)?label+': '+val(id):'').filter(Boolean);$('preview').textContent=[labelRecord(),...extras,val('note')].filter(Boolean).join(' • ')}
+function render(){const info=shiftInfo();$('shift').textContent=info.date+' · '+info.shift;$('total').textContent='('+logs.length+')';choices('categories',Object.keys(DATA),category,c=>{category=c;equipment=system=action='';clearDetails();render()});const config=DATA[category];$('equipmentPanel').hidden=!config?.equipment;$('systemPanel').hidden=!config||(!!config.equipment&&!equipment);$('actionPanel').hidden=!system;$('recordForm').hidden=!action;
+ if(config?.equipment){$('equipmentTitle').textContent=category==='DG / Motorlar'?'2. DG seç':'2. Ambar seç';choices('equipment',config.equipment,equipment,e=>{equipment=e;system=action='';clearDetails();render()})}
+ if(config)choices('systems',Object.keys(config.systems),system,s=>{system=s;action='';clearDetails();render()});if(system)choices('actions',config.systems[system],action,a=>{if(action!==a){action=a;clearDetails();for(const f of detailsFor(a))field($('fields'),...f)}render()});$('save').disabled=!action||loadError;$('summary').textContent=labelRecord()||'Yeni vardiya kaydı';$('status').textContent=action?'Kayda hazır':system?'İşlem seç':equipment||config&&!config.equipment?'Sistem / parça seç':category?'Ekipman seç':'Kategori seç';preview();renderHistory()}
+function reset(){category=equipment=system=action='';clearDetails();render()}
+$('recordForm').onsubmit=e=>{e.preventDefault();if(!action||!system||!category||DATA[category].equipment&&!equipment)return;const now=new Date();const manual=val('manualTime');const d=new Date(now);if(manual){const [h,m]=manual.split(':').map(Number);d.setHours(h,m,0,0)}const info=shiftInfo(d);if(manual&&info.key!==shiftInfo(now).key&&!confirm('Seçilen saat bugünün farklı bir vardiyasına ait. Kaydedilsin mi?'))return;const item={id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),createdAt:now.toISOString(),shiftKey:info.key,date:info.date,shift:info.shift,time:info.time,category:category==='DG / Motorlar'?'DG':category,categoryLabel:locationLabel(),subSection:category==='Ambarlar'?equipment:'',dg:category==='DG / Motorlar'?equipment:'',system,operation:action,action:system+' '+action.toLocaleLowerCase('tr-TR'),startValue:val('startValue'),endValue:val('endValue'),sourceValue:val('sourceValue'),countValue:val('countValue'),note:val('note'),schema:3};if(persist([item,...logs])){reset();notify('Kaydedildi');window.scrollTo(0,0)}};
+$('note').oninput=preview;$('reset').onclick=reset;
+function details(i){const labels=i.schema===3?Object.fromEntries(detailsFor(i.operation)):{};return [i.action,i.startValue?(labels.startValue||'Başlangıç')+': '+i.startValue:'',i.endValue?(labels.endValue||'Son')+': '+i.endValue:'',i.sourceValue?(labels.sourceValue||'Kaynak / yer')+': '+i.sourceValue:'',i.countValue?(labels.countValue||'Adet / miktar')+': '+i.countValue:'',i.note].filter(Boolean).join(' • ')}
+function selectedLogs(){const q=val('search').toLocaleLowerCase('tr-TR');const key=view==='current'?shiftInfo().key:view==='previous'?previousKey():null;return logs.map((record,index)=>({record,index})).filter(({record:i})=>(!key||i.shiftKey===key)&&(!q||[i.categoryLabel,i.category,i.dg,details(i),i.date,i.time].join(' ').toLocaleLowerCase('tr-TR').includes(q)))}
+function renderHistory(){choices('views',['Bu vardiya','Önceki','Tüm geçmiş'],{current:'Bu vardiya',previous:'Önceki',all:'Tüm geçmiş'}[view],v=>{view={'Bu vardiya':'current','Önceki':'previous','Tüm geçmiş':'all'}[v];renderHistory()});const list=selectedLogs();$('count').textContent=list.length+' kayıt';const root=$('logs');root.replaceChildren();if(!list.length){const p=document.createElement('p');p.className='muted';p.textContent='Bu görünümde kayıt yok.';root.append(p)}for(const {record:i,index} of list){const row=document.createElement('article');row.className='log';const head=document.createElement('div');head.className='loghead';const title=document.createElement('strong');title.textContent=i.categoryLabel||i.category||'Kayıt';const date=document.createElement('small');date.textContent=[i.date,i.time].filter(Boolean).join(' · ');head.append(title,date);const p=document.createElement('p');p.textContent=details(i);const tools=document.createElement('div');tools.className='tools';const edit=document.createElement('button');edit.textContent='Düzenle';edit.onclick=()=>openEdit(index);const del=document.createElement('button');del.className='danger';del.textContent='Sil';del.onclick=()=>{if(confirm('Bu kayıt silinsin mi?')&&persist(logs.filter((_,n)=>n!==index))){render();notify('Kayıt silindi')}};tools.append(edit,del);row.append(head,p,tools);root.append(row)}}
+$('search').oninput=renderHistory;
+function page(history){$('entry').hidden=history;$('history').hidden=!history;$('bottom').hidden=history;$('newTab').setAttribute('aria-pressed',String(!history));$('historyTab').setAttribute('aria-pressed',String(history));if(history)renderHistory();window.scrollTo(0,0)}
+$('newTab').onclick=()=>page(false);$('historyTab').onclick=()=>page(true);
+function openEdit(index){editing=index;const i=logs[index];const root=$('editFields');root.replaceChildren();const labels=Object.fromEntries(i.schema===3?detailsFor(i.operation):[]);for(const [key,label] of [['categoryLabel','Ekipman / yer'],['action','İşlem açıklaması'],['startValue',labels.startValue||'Başlangıç'],['endValue',labels.endValue||'Son'],['sourceValue',labels.sourceValue||'Kaynak / yer'],['countValue',labels.countValue||'Adet / miktar'],['note','Not']])field(root,'edit_'+key,label,'',i[key]);$('editDialog').showModal()}
+$('cancelEdit').onclick=()=>$('editDialog').close();$('editForm').onsubmit=e=>{e.preventDefault();if(editing<0||!logs[editing])return;const item={...logs[editing]};for(const key of ['categoryLabel','action','startValue','endValue','sourceValue','countValue','note'])item[key]=val('edit_'+key);if(!item.categoryLabel||!item.action){notify('Ekipman ve işlem boş olamaz');return}if(item.action!==logs[editing].action){delete item.operation;delete item.schema}const next=logs.slice();next[editing]=item;if(persist(next)){$('editDialog').close();render();notify('Kayıt güncellendi')}};
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function exportList(){return selectedLogs().map(x=>x.record).reverse()}
+$('share').onclick=async()=>{const list=exportList();if(!list.length)return notify('Kayıt yok');const text=list.map(i=>`${i.date} ${i.time} | ${i.categoryLabel} | ${details(i)}`).join('\n');try{if(navigator.share){await navigator.share({title:'Vardiya raporu',text});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(text);notify('Rapor kopyalandı')}catch(e){download('vardiya-raporu.txt',text,'text/plain;charset=utf-8')}};
+function csvCell(v){let s=String(v??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+$('csv').onclick=()=>{const list=exportList();if(!list.length)return notify('Kayıt yok');const rows=[['Tarih','Vardiya','Saat','Kategori','Alt bölüm','DG','Ekipman / yer','İşlem','Başlangıç','Son','Kaynak / yer','Adet / miktar','Not'],...list.map(i=>[i.date,i.shift,i.time,i.category,i.subSection,i.dg,i.categoryLabel,i.action,i.startValue,i.endValue,i.sourceValue,i.countValue,i.note])];download('vardiya.csv','\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')};
+$('backup').onclick=()=>{if(loadError){try{download('vardiya-ham-yedek.txt',localStorage.getItem(STORAGE_KEY)||'','text/plain')}catch(e){notify('Depoya erişilemiyor')}return}download('vardiya-yedek.json',JSON.stringify({version:3,exportedAt:new Date().toISOString(),logs},null,2),'application/json')};
+$('restore').onclick=()=>$('importFile').click();
+function validRecord(i){return i&&typeof i==='object'&&!Array.isArray(i)&&['date','shiftKey','time','action'].every(k=>typeof i[k]==='string')&&(typeof i.id==='string'||typeof i.id==='number')&&Object.values(i).every(v=>v==null||['string','number','boolean'].includes(typeof v))}
+$('importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const parsed=JSON.parse(await f.text());const imported=Array.isArray(parsed)?parsed:parsed?.logs;if(!Array.isArray(imported)||!imported.every(validRecord))throw Error('Geçersiz');if(loadError)return notify('Önce okunamayan eski veriyi yedekle; otomatik üzerine yazılmayacak.');const ids=new Set(logs.map(i=>String(i.id)));const added=imported.filter(i=>{const key=String(i.id);if(ids.has(key))return false;ids.add(key);return true});if(confirm(`${added.length} yeni kayıt eklensin mi? Mevcut kayıtlar korunur.`)&&persist([...logs,...added].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))))){render();notify(added.length+' kayıt içe aktarıldı')}}catch(e){notify('Geçersiz JSON yedeği')}};
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>notify('Çevrimdışı kurulum tamamlanamadı.')));
+render();if(loadError)notify('Eski kayıt okunamadı. Kayıt yazma kapatıldı.');setInterval(()=>{$('shift').textContent=shiftInfo().date+' · '+shiftInfo().shift;if(!$('history').hidden)renderHistory()},60000);
