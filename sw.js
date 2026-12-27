@@ -1,4 +1,4 @@
-const CACHE='vardiya-oiler-v4-20261227-1';
+const CACHE='vardiya-oiler-v4-20261227-2';
 const CORE=['./','./index.html','./style.css','./app.js','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
